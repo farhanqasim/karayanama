@@ -1,0 +1,18 @@
+# /etc/nginx/sites-available/karayanama-api  (then: ln -s to sites-enabled, nginx -t, systemctl reload nginx)
+# HTTPS certificate: sudo certbot --nginx -d api.example.com
+server {
+  listen 80;
+  server_name api.example.com;
+
+  client_max_body_size 110m;   # server-side video uploads (MAX_VIDEO_BYTES); direct-to-Cloudinary needs none
+
+  location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 60s;
+  }
+}
